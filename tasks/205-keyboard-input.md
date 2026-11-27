@@ -12,7 +12,7 @@ PRD: ED-4 (the VS Code bindings T-107 made, now live in a window), NF-1 (the key
 
 Crates: `helm-ui`.
 
-Changes below `helm-ui`: none. This task uses, unchanged: `Key`, `Modifiers`, `Keystroke`, `KeyEvent::new` and `KeyEvent::with_text`; `Dispatcher::new`, `Dispatcher::dispatch_in`, `Dispatcher::sync` and `KeyState::cancel`; `CommandRegistry::with_vim_commands` (the registry holding every command both keymaps bind, as T-108 made it, or whatever constructor T-109's open question 2 leaves for that role); `CommandRegistry::register`; `Keymap::bind`; `vscode::keymap`; and `Session` and `Request` from T-109.
+Changes below `helm-ui`: none. This task uses, unchanged: `Key`, `Modifiers`, `Keystroke`, `KeyEvent::new` and `KeyEvent::with_text`; `Dispatcher::new`, `Dispatcher::dispatch_in`, `Dispatcher::sync` and `KeyState::cancel`; `CommandRegistry::with_vim_commands` (the registry holding every command both keymaps bind: Khakha granted T-109's question 2 option (a), so after T-109's implementation merges it holds all 143 commands, T-109's included, and `vim::keymap()` is Vim's full keymap); `CommandRegistry::register`; `Keymap::bind`; `vscode::keymap`; and `Session` and `Request` from T-109. Khakha also granted T-109's question 1, so a pending Vim register travels in a `CommandArgs::register` field next to the count. `helm-ui` never builds `CommandArgs` for Vim keys itself, so it needs nothing from that field beyond what `dispatch_in` passes along. These grants settle T-109's interface; its implementation merge is still pending and still gates Phase 2.
 
 What `helm-ui` adds, all internal to it:
 

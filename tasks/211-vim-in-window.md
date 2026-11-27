@@ -1,6 +1,6 @@
 # T-211: Vim in the window
 
-After: T-205. Also T-109's implementation, which is part of Phase 1's gate. It can move ahead of T-206 to T-210 if Khakha wants Vim earlier, since it only needs T-205's key path.
+After: T-205. Also T-109's implementation, which is part of Phase 1's gate. T-109's interface questions are settled (Khakha granted question 1's `CommandArgs::register` field and question 2's option (a), so `vim::keymap()` and `with_vim_commands()` are the full Vim keymap and registry); only its merge is pending. It can move ahead of T-206 to T-210 if Khakha wants Vim earlier, since it only needs T-205's key path.
 
 ## Goal
 
@@ -17,7 +17,7 @@ Changes below `helm-ui`: none. This task uses, unchanged: `Dispatcher::set_keyma
 **Switching keymaps.** There is no settings file in Phase 2 (ST-1 is later), so two triggers stand in for it:
 
 - `helm --keymap vim` or `--keymap vscode` picks the keymap at launch. VS Code is the default.
-- A `helm-ui` command, `ui.toggle_keymap`, switches between the two at runtime. It is bound to a key in both keymaps on `helm-ui`'s copies (`cmd-k cmd-v` **(guess at the key)**), since T-107 and T-108 pin the keymaps' own bindings.
+- A `helm-ui` command, `ui.toggle_keymap`, switches between the two at runtime. It is bound to a key in both keymaps on `helm-ui`'s copies (`cmd-k cmd-v` **(guess at the key)**), since T-107's tests pin VS Code's bindings and T-108's `vim_keymap.rs`, as granted for T-109, pins Vim's full keymap.
 
 Every switch, from either trigger, runs in this order, before the next key: `Dispatcher::set_keymap`, then `Editor::end_undo_group` on every open editor, then `Dispatcher::sync` on every editor's `KeyState`. This is the order T-108's rules and its `vim_keymap.rs` three-undo-steps test assume. Each keymap copy keeps `helm-ui`'s own bindings (save, clipboard, page keys, the toggle) added with `Keymap::bind`.
 

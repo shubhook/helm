@@ -1,6 +1,6 @@
 # T-202: Load a file and save it atomically, keeping its exact bytes
 
-After: Phase 1's gate and Khakha's go-ahead for Phase 2. No Phase 2 task comes before it, so it can run alongside T-201.
+After: Phase 1's gate (T-109's implementation merged and the gate signed off) and Khakha's go-ahead for Phase 2. No Phase 2 task comes before it, so it can run alongside T-201.
 
 ## Goal
 

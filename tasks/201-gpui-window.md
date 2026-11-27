@@ -1,6 +1,6 @@
 # T-201: Pin `gpui`, open an empty window, and add `--exit-after-first-frame`
 
-After: Phase 1's gate (T-109's implementation merged and the gate signed off) and Khakha's go-ahead for Phase 2.
+After: Phase 1's gate (T-109's implementation merged and the gate signed off) and Khakha's go-ahead for Phase 2. T-109's open questions 1 and 2 are already answered: Khakha granted the `CommandArgs::register` field with `..CommandArgs::default()` in `tests/commands.rs`, and option (a), keeping `vim::keymap()` and `CommandRegistry::with_vim_commands()` as the full keymap and registry. What is still pending is the merge of T-109's implementation.
 
 ## Goal
 
