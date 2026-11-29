@@ -1,6 +1,6 @@
 # T-201: Pin `gpui`, open an empty window, and add `--exit-after-first-frame`
 
-After: Phase 1's gate (T-109's implementation merged and the gate signed off) and Khakha's go-ahead for Phase 2. T-109's open questions 1 and 2 are already answered: Khakha granted the `CommandArgs::register` field with `..CommandArgs::default()` in `tests/commands.rs`, and option (a), keeping `vim::keymap()` and `CommandRegistry::with_vim_commands()` as the full keymap and registry. What is still pending is the merge of T-109's implementation.
+After: Khakha's ruling that Phase 1's gate passed, and his go-ahead for Phase 2. Neither has happened yet. T-109's implementation is merged (PR #42), with Khakha's grants on its questions 1 and 2: the `CommandArgs::register` field, and option (a), keeping `vim::keymap()` and `CommandRegistry::with_vim_commands()` as the full keymap and registry.
 
 ## Goal
 
@@ -14,7 +14,19 @@ Crates: `helm-ui`, `helm`, the workspace `Cargo.toml` and `Cargo.lock`. Any chan
 
 Changes below `helm-ui`: none.
 
-`helm-ui` depends on `gpui = "=0.2.2"`, the version the Decisions table names, as a macOS-only dependency (`[target.'cfg(target_os = "macos")'.dependencies]`). Every module that names a GPUI type is behind `#[cfg(target_os = "macos")]`. On Linux, `helm-ui` builds without GPUI and its window entry point returns an error that says Helm has no window on this platform yet. Code that has no GPUI type in it, such as the layout math of T-204, builds on both.
+`helm-ui` depends on `gpui` pinned with `=`, as a macOS-only dependency (`[target.'cfg(target_os = "macos")'.dependencies]`). Every module that names a GPUI type is behind `#[cfg(target_os = "macos")]`. On Linux, `helm-ui` builds without GPUI and its window entry point returns an error that says Helm has no window on this platform yet. Code that has no GPUI type in it, such as the layout math of T-204, builds on both.
+
+### The version check
+
+The Decisions table names `gpui` 0.2.2 as the crates.io version on 13 October 2026, a dated observation. PR #48's proposal 9 asks this task to record the version it pins and check that it builds with the pinned toolchain. So the PR:
+
+- records the newest `gpui` on crates.io on the day it starts, and the version it pins;
+- pins 0.2.2 unless a newer version is out, in which case it says what changed between them and pins the one Khakha picks (open question 4);
+- shows `cargo build -p helm-ui` and `cargo test -p helm-ui` passing on macOS with `rust-toolchain.toml`'s 1.99.0, with no toolchain change. The spike built 0.2.2 with 1.99.0 and `runtime_shaders`.
+
+If the pinned version isn't 0.2.2, the PR proposes the Decisions table's new wording for Khakha. It doesn't edit `docs/plan.md`.
+
+### The entry point
 
 `helm-ui` exposes one entry point to `helm`: a function that runs the app with a plain options struct and returns when the app quits. The options hold only std and Helm types. In this task they hold one flag, exit after the first frame. No GPUI type appears in the signature or anywhere else in `helm-ui`'s public interface, so `helm` never depends on `gpui`.
 
@@ -57,3 +69,4 @@ The PR reports, labelled local, the median of five launches of `helm --exit-afte
 1. **Licenses.** The spike's `cargo deny check` for `aarch64-apple-darwin` rejects `cbindgen` (MPL-2.0, a build dependency), `option-ext` (MPL-2.0) and `hexf-parse` (CC0-1.0), and advisory checks fail too. Each needs a crate-scoped exception in `deny.toml` (protected, your grant), or a `gpui` feature set that drops it. `deny.toml` today allows no MPL; an exception scoped to these crates doesn't copy MPL code into Helm, but it is your call under NF-12.
 2. **GPUI off Linux.** This spec makes `gpui` macOS-only, so the Linux `test` job needs no window or font libraries and no `.github/` change. The other way is installing apt packages in the Linux job, a protected change. Keep the default?
 3. **`runtime_shaders`.** If CI's runner lacks the Metal compiler, is `runtime_shaders` acceptable for the gate, given it adds shader compilation to startup?
+4. **A newer `gpui` (default: 0.2.2).** If crates.io has a newer version when this task starts, pin it or stay on the version the Decisions table names? Changing the table's wording is your edit.

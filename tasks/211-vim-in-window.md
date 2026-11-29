@@ -1,6 +1,6 @@
 # T-211: Vim in the window
 
-After: T-205. Also T-109's implementation, which is part of Phase 1's gate. T-109's interface questions are settled (Khakha granted question 1's `CommandArgs::register` field and question 2's option (a), so `vim::keymap()` and `with_vim_commands()` are the full Vim keymap and registry); only its merge is pending. It can move ahead of T-206 to T-210 if Khakha wants Vim earlier, since it only needs T-205's key path.
+After: T-205. T-109's implementation, which this task builds on, is merged (PR #42), with Khakha's grants: the `CommandArgs::register` field, and option (a), so `vim::keymap()` and `with_vim_commands()` are the full Vim keymap and registry. It can move ahead of T-206 to T-210 if Khakha wants Vim earlier, since it only needs T-205's key path.
 
 ## Goal
 
@@ -19,7 +19,7 @@ Changes below `helm-ui`: none. This task uses, unchanged: `Dispatcher::set_keyma
 - `helm --keymap vim` or `--keymap vscode` picks the keymap at launch. VS Code is the default.
 - A `helm-ui` command, `ui.toggle_keymap`, switches between the two at runtime. It is bound to a key in both keymaps on `helm-ui`'s copies (`cmd-k cmd-v` **(guess at the key)**), since T-107's tests pin VS Code's bindings and T-108's `vim_keymap.rs`, as granted for T-109, pins Vim's full keymap.
 
-Every switch, from either trigger, runs in this order, before the next key: `Dispatcher::set_keymap`, then `Editor::end_undo_group` on every open editor, then `Dispatcher::sync` on every editor's `KeyState`. This is the order T-108's rules and its `vim_keymap.rs` three-undo-steps test assume. Each keymap copy keeps `helm-ui`'s own bindings (save, clipboard, page keys, the toggle) added with `Keymap::bind`.
+Every switch, from either trigger, runs in this order, before the next key: `Dispatcher::set_keymap`, then `Editor::end_undo_group` on every open editor, then `Dispatcher::sync` on every editor's `KeyState`. This is the order T-108's rules and its `vim_keymap.rs` three-undo-steps test assume. With T-112, the dispatcher also changes the editor's undo grouping when the keymap changes, but T-112 keeps T-108's rule: `end_undo_group` is still what ends the group when a switch keeps the grouping. Each keymap copy keeps `helm-ui`'s own bindings (save, clipboard, page keys, the toggle) added with `Keymap::bind`.
 
 **Drawing per mode.** T-204's view reads the editor's `KeyState::mode` when it draws:
 
@@ -49,6 +49,7 @@ None new. T-213's NF-1 run types in VS Code mode; the PR reports, labelled local
 
 - The settings file and keybindings file, and switching from them (ST-1): a later task, which reuses this task's switch order unchanged.
 - Vim's viewport keys (`ctrl-d` and the rest): need the viewport in `helm-editor`, a later `helm-editor` task.
+- A message for a put refused by T-109's 1 GiB limit (PR #42). Such a put, like `99999999999999999999p`, settles the cursors and returns `Ok(None)` with no error, so `helm-ui` can't tell it from an empty register and shows nothing; Vim says E1240. Showing it needs `helm-editor` to signal the refusal, such as a `CommandError` variant, which is a `helm-editor` change for a later task.
 - `timeoutlen` for chords, relative line numbers, and Vim's showcmd beyond the status line above.
 
 ## Open questions for Khakha
