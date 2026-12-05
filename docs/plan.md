@@ -119,7 +119,7 @@ A follow-up task, such as fixes for review findings or your answers to a merged 
 
 **Written grants.** The `approved-protected` label lets a PR past the protected-paths check, but it grants nothing by itself. An edit to a protected file that the task file doesn't already allow, such as an existing test, an existing benchmark or another task's file, needs your written grant. The PR description quotes each grant word for word, and the change goes in its own commit where the grant asks for that. If a grant would need an assertion to change that it doesn't name, the agent stops and asks.
 
-**Council review.** A spec PR or an implementation PR gets a council: three delegates, one each in Claude Code, Codex and Cursor, each review the head and give an overall score, a performance score and a verdict, SATISFIED or NOT SATISFIED. Scores are not averaged to override an objection. The agent fixes each finding, keeps it with a reason, or holds it for you, and the next round reviews the new head. An implementation PR goes round until all three are satisfied. A spec PR gets at most one round, and you decide the rest when you review the spec. If a PR merges before its round finishes, its open findings become a follow-up task. PRs that only update the README or refresh the baseline file get no council.
+**Council review.** A spec PR or an implementation PR gets a council: three delegates, one each in Claude Code, Codex and Grok, each review the head and give an overall score, a performance score and a verdict, SATISFIED or NOT SATISFIED. Scores are not averaged to override an objection. The agent fixes each finding, keeps it with a reason, or holds it for you, and the next round reviews the new head. An implementation PR goes round until all three are satisfied. A spec PR gets at most one round, and you decide the rest when you review the spec. If a PR merges before its round finishes, its open findings become a follow-up task. PRs that only update the README or refresh the baseline file get no council.
 
 **Speed.** `crates/helm-bench/budgets.toml` is the only speed gate: CI fails a PR if a benchmark gets more than its budget, 5% by default, slower than the PR's base commit. Each benchmark's base and head run alternately for three rounds on one runner, and `bench-compare` compares the fastest of each side's three medians. A speed target in a task file, such as a criterion mean under 500 µs, is a review aid. It isn't gated. The PR reports its CI criterion means from the bench job's artifact against the target, and you decide what a miss means.
 
@@ -129,11 +129,11 @@ A follow-up task, such as fixes for review findings or your answers to a merged 
 
 **Shared instructions.** One `AGENTS.md` at the repo root holds the conventions, the crate map and the commands to run tests and benchmarks. `CLAUDE.md` points to it. Every agent reads the same file, so switching agents between tasks needs no extra setup.
 
-**In T3 Code.** You orchestrate the agents with [T3 Code](https://github.com/pingdotgg/t3code), which drives Claude Code, Codex and other agent CLIs, gives every thread its own branch, and opens the PR from a button. The loop maps onto it like this:
+**In T3 Code.** You orchestrate the agents with [T3 Code](https://github.com/pingdotgg/t3code), which drives Claude Code, Codex, Grok and other agent CLIs, gives every thread its own branch, and opens the PR from a button. The loop maps onto it like this:
 
 1. One task is one T3 Code thread. Start it with the task file's path and nothing else, so the spec in the repo is the whole brief.
 2. The thread's branch becomes the task's PR. Use a draft PR until CI is green.
-3. Pick the agent per thread. Models can be switched mid-thread; note in the PR when that happened.
+3. Pick the agent per thread. Grok implements most tasks, and Claude Code or Codex can take any thread. Models can be switched mid-thread; note in the PR when that happened.
 4. Merge in task order. A task whose "After" task is not merged yet waits, even if its thread finished.
 5. Run threads in parallel only when their tasks touch different crates. Two threads in one crate will conflict.
 6. An orchestrator thread can run the stages of a task. It passes your answers and grants to a sub-agent thread (a design sub-agent for a spec, an implementation sub-agent for the work), runs the council's rounds, and brings each round's findings back to the sub-agent.

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Read this before every task. It applies to every agent: Claude Code, Codex or any other.
+Read this before every task. It applies to every agent: Grok, Claude Code, Codex or any other.
 
 ## What Helm is
 
