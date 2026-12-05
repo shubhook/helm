@@ -30,7 +30,7 @@ Clipboard reads and writes run on the UI thread. They are in-memory calls to the
 | File | What it proves |
 | --- | --- |
 | `crates/helm-ui/tests/clipboard.rs` (new, macOS only, GPUI test support with its test clipboard) | A 1 MB text with LF, CRLF, lone CR, every char width and a BOM char round-trips through copy and paste byte for byte (ED-1). Copy of several selections joins them with the file's newline, LF and CRLF. Copy and cut with only cursors take whole lines. Cut undoes in one step and restores the selections. Paste replaces selections and types at every cursor, and undoes in one step. `Request::SetClipboard` sent directly writes the clipboard and calls `set_clipboard`. A clipboard changed outside Helm is seen after the window becomes key and before a paste. |
-| `crates/helm-ui/tests/clipboard_manual.md` (new) | Copy from Helm into TextEdit and back, from Safari into Helm, and a 1 MB paste from another app, checked by Khakha on his Mac. |
+| `crates/helm-ui/tests/clipboard_manual.md` (new) | Copy from Helm into TextEdit and back, from Safari into Helm, and a 1 MB paste from another app, checked by Khakha, on Khakha's Mac. |
 
 Each test in `clipboard.rs` carries `#[ignore = "T-209: not implemented yet"]` in the spec PR.
 

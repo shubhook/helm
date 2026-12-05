@@ -1,6 +1,6 @@
 # T-205: Keyboard input through the `Dispatcher`, VS Code keymap first
 
-After: T-204, and T-112's implementation, which fills in `Editor::set_time`. T-112's spec is merged (PR #46) with every open question answered; its implementation is planned, not merged.
+After: T-204. T-112 is merged (PR #49) and filled in `Editor::set_time`. Its spec is PR #46, with every open question answered.
 
 ## Goal
 

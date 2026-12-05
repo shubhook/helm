@@ -22,7 +22,7 @@ A generator in `helm-bench` writes the 10k-line file the Phase 2 gate names: 10,
 
 ### The job
 
-- Runs on `macos-latest` **(guess: the runner is Apple silicon, so NF-11's platform)** for every PR, alongside the existing `bench` job.
+- Runs on `macos-latest` for every PR, alongside the existing `bench` job. That label is GitHub's standard `macos-26` runner: an arm64 M1 with 3 vCPU and 7 GB ([hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)), which is NF-11's platform. Only the paid `macos-26-xlarge` (M2) lists GPU hardware acceleration ([larger runners](https://docs.github.com/en/actions/reference/runners/larger-runners)). Whether a Metal frame presents on the standard runner is unproven, and runner-images issues [13014](https://github.com/actions/runner-images/issues/13014), [14013](https://github.com/actions/runner-images/issues/14013) and [14717](https://github.com/actions/runner-images/issues/14717) report Metal toolchain problems on macOS 26 images. NF-3 needs that frame. T-201 proves it presents, or T-201 stops and asks Khakha, and this job waits for that.
 - Builds `helm` in release on the base commit and on the head, as `bench-shard` does for criterion.
 - NF-3: `hyperfine --warmup 3 --runs 20` on `helm --exit-after-first-frame` for each build, interleaved so a runner slowdown hits both. Hosted runners are never cold, so the job reports warm starts and says so.
 - NF-4: five launches per build, reading the `phys_footprint` line of `footprint <pid>`, median kept.
@@ -40,7 +40,7 @@ As with T-002, T-003 and T-005, the grader is the job itself:
 
 ## Performance budget
 
-This task sets up the measurement, not a threshold. Proposed for Khakha to set in `budgets.toml`, since only he changes it:
+This task sets up the measurement, not a threshold. Proposed for Khakha to set in `budgets.toml`, since only Khakha changes it:
 
 - `startup/first_frame`: the default 5%, or more if three no-change runs show the medians moving more than that.
 - `memory/one_file_10k_lines`: the default 5%.

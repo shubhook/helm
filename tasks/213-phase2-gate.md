@@ -21,7 +21,7 @@ Changes below `helm-ui`: none.
 
 Which GPUI 0.2.2 callbacks mark "end of frame" is for this task to find and document. The spike found `Window::on_next_frame` fires on a later frame request after the paint, not at display presentation **(guess: GPUI exposes no presentation timestamp; if it does, the task uses it)**. The PRD names "the in-app profiler" for NF-2; this probe is that profiler for Phase 2.
 
-**CI.** T-203's job builds both base and head with `perf-probe`, runs each script five times per build, interleaved, and adds `keypress/type_10k` (mean) and `frame/scroll_10k` (p99) to its artifact and table next to NF-3 and NF-4. A base commit with no `perf-probe` feature reports head-only.
+**CI.** T-203's job builds both base and head with `perf-probe`, runs each script five times per build, interleaved, and adds `keypress/type_10k` (mean) and `frame/scroll_10k` (p99) to its artifact and table next to NF-3 and NF-4. A base commit with no `perf-probe` feature reports head-only. Both scripts need a Metal frame on the standard `macos-latest` runner. T-201 proves that frame presents, or T-201 stops and asks Khakha, and this job waits for that.
 
 ## Acceptance tests
 

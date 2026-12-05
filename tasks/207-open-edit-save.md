@@ -34,6 +34,8 @@ Changes below `helm-ui`: none. The modified marker compares the buffer's `Versio
 
 Each test carries `#[ignore = "T-207: not implemented yet"]` in the spec PR.
 
+The `open.rs` run needs a Metal frame on the standard `macos-latest` runner. T-201 proves that frame presents, or T-201 stops and asks Khakha, and this test waits for that.
+
 ## Performance budget
 
 None new. T-202's `project/` benchmarks cover the IO, and T-203's NF-3 job must not regress: opening a file can't delay the first frame. The spike loaded its 10k-line fixture on a worker while the window opened and still reached the frame callback in a median 179.15 ms (local), which is the evidence that loading off the UI thread fits NF-3.
