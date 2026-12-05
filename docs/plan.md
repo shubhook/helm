@@ -171,6 +171,28 @@ Every task in the table is done.
 
 T-001 to T-004 have no product behavior to test, so their acceptance is that CI runs and fails a deliberately broken PR. From T-005 on, every task starts with its tests.
 
+## Phase 2 tasks
+
+These tasks start only once Khakha rules that Phase 1's gate passed.
+
+| ID | Task | Crate | PRD | After |
+| --- | --- | --- | --- | --- |
+| T-201 | Pin `gpui`, open an empty window, and add `--exit-after-first-frame` | helm-ui, helm | NF-3, NF-11, NF-12 | Phase 1's gate and a go-ahead |
+| T-202 | Load a file and save it atomically, keeping its exact bytes | helm-project, helm-bench | ED-7, NF-8, NF-9 | Phase 1's gate and a go-ahead |
+| T-203 | Measure startup and memory in CI on macOS | helm, helm-bench, .github | NF-3, NF-4 | T-201 |
+| T-204 | Editor view: shaped visible lines, cursors and selections | helm-ui, helm-bench | NF-2 | T-201 |
+| T-205 | Keyboard input through the `Dispatcher`, VS Code keymap first | helm-ui | ED-4, NF-1 | T-204 |
+| T-206 | Scrolling, keeping the cursor in view, Page Up and Page Down | helm-ui | NF-2 | T-205 |
+| T-207 | Open, edit and save one file | helm, helm-ui | ED-7, NF-8, NF-9 | T-202, T-206 |
+| T-208 | macOS text input: IME composition, dead keys and the emoji picker | helm-ui | ED-8 | T-207 |
+| T-209 | Cut, copy and paste with the macOS clipboard | helm-ui | ED-1 | T-208 |
+| T-210 | Mouse: click, drag, shift-click, Option-click and word and line clicks | helm-ui | ED-3 | T-209 |
+| T-211 | Vim in the window | helm, helm-ui | ED-5, ED-6 | T-205 |
+| T-212 | Debug-build assertion on blocking calls from the UI thread | helm-project, helm-ui | NF-9 | T-207 |
+| T-213 | Keypress and frame-time measurement, and the Phase 2 gate run | helm, helm-ui, helm-bench, .github | NF-1, NF-2, NF-3, NF-4 | T-203, T-212 |
+
+T-201 (`helm-ui` and `helm`) and T-202 (`helm-project` and `helm-bench`) touch different crates, so they can run in parallel. That is step 5 above. T-203 (`.github`, `helm-bench` and `helm`) can run beside T-205 or T-206, which touch only `helm-ui`. T-202, T-204, T-207 and T-211 each share a crate with T-203, so each of those four waits for its own turn. The other tasks share `helm-ui` or `helm-project` and run one at a time. T-211 may move ahead of T-206 to T-210. It still shares `helm-ui` with them, so it takes a turn in that same queue.
+
 ## Risks
 
 - **Scope is the main risk.** A daily-driver editor needs a file tree, search, terminal, git, multi-cursor, IME and more. The phase gates stop the plan from growing before v1 works.
